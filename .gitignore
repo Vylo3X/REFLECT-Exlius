@@ -10,3 +10,6 @@ Exlius/out/
 *.db-*
 *.pfx
 REFLECT/.local/
+
+.wrangler/
+.dev.vars*

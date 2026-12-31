@@ -60,3 +60,17 @@ mkdirSync('dist/.openai',{recursive:true})
 cpSync('.openai/hosting.json','dist/.openai/hosting.json')
 cpSync('drizzle','dist/.openai/drizzle',{recursive:true})
 writeFileSync('dist/server/index.js',worker.outputFiles[0].contents)
+
+// Keep large game assets outside the independent Worker's script.
+const cloud='dist/cloud',staticDir=cloud+'/static'
+mkdirSync(staticDir,{recursive:true})
+for(const [name,data] of Object.entries(resources)){
+  if(name.startsWith('/exlius/'))continue // The signed launcher still targets the original service.
+  writeFileSync(staticDir+name,Buffer.from(data,'base64'))
+  if(['/game.js','/design.css'].includes(name)){
+    const revision=createHash('sha256').update(data).digest('hex').slice(0,12)
+    writeFileSync(staticDir+'/'+revision+'-'+name.slice(1),Buffer.from(data,'base64'))
+  }
+}
+await build({entryPoints:['worker/staging.js'],bundle:true,format:'esm',target:'es2022',
+  define:{GAME_URL:JSON.stringify(gameUrl),ASSETS:'{}'},outfile:cloud+'/worker.mjs'})

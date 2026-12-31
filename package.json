@@ -1,0 +1,9 @@
+{
+  "name": "reflect-exlius-staging",
+  "private": true,
+  "scripts": {
+    "build": "cd REFLECT && npm ci && npm test && npm run build && node scripts/staging-test.mjs",
+    "deploy": "wrangler d1 migrations apply DB --remote && wrangler deploy"
+  },
+  "devDependencies": { "wrangler": "^4.40.0" }
+}

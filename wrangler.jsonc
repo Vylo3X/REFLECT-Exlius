@@ -1,0 +1,18 @@
+{
+  "name": "reflect-staging",
+  "main": "REFLECT/dist/cloud/worker.mjs",
+  "compatibility_date": "2026-01-01",
+  "workers_dev": true,
+  "assets": {
+    "directory": "./REFLECT/dist/cloud/static",
+    "binding": "STATIC",
+    "run_worker_first": true,
+    "html_handling": "none"
+  },
+  "d1_databases": [{
+    "binding": "DB",
+    "database_name": "reflect-staging-db",
+    "database_id": "00000000-0000-0000-0000-000000000000",
+    "migrations_dir": "REFLECT/drizzle"
+  }]
+}
