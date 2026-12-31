@@ -1,0 +1,12 @@
+node_modules/
+REFLECT/dist/
+Exlius/out/
+*.jks
+*.p12
+*.keystore
+.env*
+*.sqlite*
+*.db
+*.db-*
+*.pfx
+REFLECT/.local/

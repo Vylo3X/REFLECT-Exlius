@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#101e49">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="REFLECT">
+<meta name="application-name" content="REFLECT">
+<meta name="description" content="Dodge the chasing ball, time your returns and score five points to win a sky arena duel.">
+<meta property="og:site_name" content="REFLECT">
+<meta property="og:title" content="REFLECT • Courtside">
+<meta property="og:description" content="Challenge a friend to a sky arena duel. Time your returns and score five points to win.">
+<meta property="og:type" content="website">
+<title>REFLECT • Courtside</title>
+<link rel="icon" href="/mark.svg">
+<link rel="preload" href="/anton.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/skybound.mp3" as="fetch" crossorigin>
+<style>
+#startup{position:fixed;inset:0;z-index:2147483647;background:radial-gradient(ellipse at top,#18345a,#070d1b);color:white;display:flex;flex-direction:column;align-items:center;justify-content:center;font:600 14px system-ui;gap:14px}
+#startup strong{font:italic 950 10vmin/1 system-ui;letter-spacing:-.055em}
+#startup span{color:#bddeff}
+#startup a{color:#091326;background:#a3ecff;text-decoration:none;padding:12px 28px;border-radius:24px;visibility:hidden;animation:retryVisible 0s 8s forwards}
+@keyframes retryVisible{to{visibility:visible}}
+</style>
+<script src="/phaser.js" defer></script><script src="game.js" defer></script>
+</head>
+<body>
+<div id="startup" role="status"><strong>REFLECT</strong><span id="bootState">Starting game…</span><a href="/">Retry</a></div>
+<link rel="stylesheet" href="design.css">
+<main id="stage" aria-label="Reflect, 1 versus 1 sky arena">
+<div id="backdrop" data-place="ridge" aria-hidden="true">
+  <div id="skyDeck">
+    <div id="highSky">
+      <div id="summit"></div>
+    </div>
+    <div class="plinth own"></div><div class="plinth other"></div>
+  </div>
+  <div id="horizon"></div><div id="deck">
+    <svg id="runway" viewBox="0 0 1600 196" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="floorIce" x2="0" y2="1">
+          <stop stop-color="#7795cc"/><stop offset=".65" stop-color="#b5ccef"/><stop offset="1" stop-color="#e1f7ff"/>
+        </linearGradient>
+        <pattern id="notches" patternTransform="translate(0 75)" width="200" height="120" patternUnits="userSpaceOnUse">
+          <path fill="#0a1640" d="M0 0H200V120H0Z"/>
+          <path fill="#233f73" d="M3 11H197V59L174 87H26L3 59Z"/>
+          <path fill="#395788" d="M3 11H197L184 22H16Z"/>
+          <path d="M40 41H160L147 54H53Z" fill="currentColor"/>
+          <path d="M8 46 39 78H161L192 46 169 87H31Z" fill="#112853"/>
+        </pattern>
+      </defs>
+      <path d="M0 0H1600V196H0Z" fill="#081837"/>
+      <path d="M0 4H1600V74H0Z" fill="url(#floorIce)"/>
+      <path d="M0 9H1600M0 68H1600" stroke="currentColor" stroke-width="6"/>
+      <path d="M152 4 13 75M310 4 201 75M471 4 398 75M632 4 600 75M1448 4 1587 75M1290 4 1399 75M1129 4 1202 75M968 4 1000 75" stroke="#5574a7" stroke-width="3"/>
+      <path d="M800 14 830 32H915L856 43 868 59 800 50 732 59 744 43 685 32H770Z" fill="#ffffffae"/>
+      <path d="M0 75H1600V195H0Z" fill="url(#notches)"/>
+      <path d="M0 78H1600" stroke="currentColor" stroke-width="6"/>
+      <path d="M621 83 705 138H895L979 83Z" fill="#13295b" stroke="#061435" stroke-width="6"/>
+      <path d="M660 92 709 123H749L730 112H713L682 92ZM940 92 891 123H851L870 112H887L918 92Z" fill="currentColor"/>
+      <path d="M800 81 811 100H833L816 114 820 135 800 123 780 135 784 114 767 100H789Z" fill="#ffc747"/>
+    </svg>
+  </div>
+</div>
+<div id="court"></div>
+<svg id="edge" viewBox="0 0 1600 115" preserveAspectRatio="none" aria-hidden="true">
+  <defs><pattern id="dots" width="11" height="10" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="3.3" fill="#171411"/></pattern></defs>
+  <path d="M0 12 68 3 116 7 142 6 191 13 258 8 298 18 408 7 589 13 717 5 800 12 937 9 1043 4 1249 17 1316 8 1490 13 1600 3V115H0Z" fill="#151311"/>
+  <g id="corner"><path d="M0 38 21 70 54 74 62 85 108 89 193 105 261 115H0Z" fill="#fff3dc"/><path d="M0 77 72 101 92 101 166 115H0Z" fill="#61ece4"/><path d="M0 72 158 115H0Z" fill="url(#dots)"/></g>
+  <use href="#corner" transform="translate(1600,0) scale(-1,1)"/>
+</svg>
+<div id="grain"></div>
+<div id="home" data-page="play" hidden>
+  <svg width="0" height="0" class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <symbol id="i-play" viewBox="0 0 40 40"><path d="M9 3 36 20 9 37Z"/></symbol>
+      <symbol id="i-jersey" viewBox="0 0 44 44"><path fill-rule="evenodd" d="M13 4 2 11 6 22 11 19 10 40H34L33 19 38 22 42 11 31 4H27Q22 13 17 4ZM16 15H28L22 22H27L16 34 20 25H15Z"/></symbol>
+      <symbol id="i-player" viewBox="0 0 40 40"><circle cx="20" cy="12" r="9"/><path d="M3 37Q3 23 20 23T37 37Z"/></symbol>
+      <symbol id="i-history" viewBox="0 0 40 40"><path d="M6 17A15 15 0 1 1 7 28M6 6V17H17M21 11V21L28 25" fill="none" stroke="currentColor" stroke-width="4.6"/></symbol>
+      <symbol id="i-versus" viewBox="0 0 60 60"><path d="M2 2 15 5 44 36 50 30 55 35 48 42 58 52 52 58 42 48 35 55 30 50 36 44 5 15ZM58 2 55 15 39 30 31 21 45 5ZM21 31 29 39 24 44 30 50 25 55 18 48 8 58 2 52 12 42 5 35 10 30 16 36Z"/></symbol>
+      <symbol id="i-cpu" viewBox="0 0 60 60"><path fill-rule="evenodd" d="M26 4H34V15H45L52 22V46L45 53H15L8 46V22L15 15H26ZM16 26V35L26 38V29ZM44 26 34 29V38L44 35ZM21 43V46H39V43ZM0 24H5V42H0ZM55 24H60V42H55Z"/></symbol>
+      <symbol id="i-edit" viewBox="0 0 40 40"><path d="M4 26 24 6 34 16 14 36 3 37ZM27 3 30 0 40 10 37 13Z"/></symbol>
+    </defs>
+  </svg>
+  <div id="pose" hidden>
+    <span id="caption"><b id="fighterName">ONYX</b></span>
+  </div>
+  <button id="playerTag" aria-label="Open profile"><span id="playerFace" aria-hidden="true"></span><span id="levelBadge"><small>LV</small><strong id="level">1</strong></span><span id="tagBody"><b id="handle" dir="auto">Guest</b><i><span id="xpInk"></span></i></span></button>
+  <div id="homePlay">
+    <div id="wordmark" role="img" aria-label="Reflect">
+      <svg viewBox="0 0 667 124" aria-hidden="true">
+        <g transform="translate(39 10) skewX(-13)" fill="#fff">
+          <path fill-rule="evenodd" d="M0 0H84L99 15V50L80 66H68L101 104H62L31 65V104H0V44H61L68 38V29L63 24H0Z"/>
+          <path id="bladeE" d="M109 0H190V24H109ZM109 40H183L168 63H140V80H190V104H109Z"/>
+          <path d="M201 0H281V24H201ZM201 40H275L260 64H232V104H201ZM292 0H323V80H364V104H292Z"/>
+          <use href="#bladeE" x="265"/>
+          <path d="M482 0H545L531 25H503L496 32V73L503 80H545L531 104H482L465 87V17ZM551 0H624V24H601V104H570V24H538Z"/>
+          <path fill="#fff" d="M-12 29H58L48 39H-22ZM109 40H183L168 63H109ZM374 40H448L433 63H374Z"/>
+        </g>
+      </svg>
+    </div>
+    <div id="startBlock" role="group" aria-label="Play and progress">
+      <button id="online"><span>ONLINE</span><svg aria-hidden="true" viewBox="0 0 48 48"><g stroke="currentColor" fill="none" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"><circle cx="24" cy="24" r="20"/><ellipse cx="24" cy="24" rx="9" ry="20"/><path d="M4 24H44M8 12Q24 18 40 12M8 36Q24 30 40 36"/></g></svg></button>
+      <button id="play"><span>TRAINING</span><svg aria-hidden="true" viewBox="0 0 48 48"><g stroke="currentColor" fill="none" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"><path d="M41 21A17.5 17.5 0 1 1 27 7M33 25A9 9 0 1 1 23 15M24 24L34 14M34 14V8L41 2V8H47L41 14Z"/></g></svg></button>
+      <button id="myWardrobe"><span>RESONANTS</span><svg aria-hidden="true" viewBox="0 0 48 48"><g stroke="currentColor" fill="none" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"><path d="M11 12H7Q4 12 4 16V38Q4 42 8 42H26Q30 42 30 38V36"/><rect x="13" y="5" width="30" height="29" rx="5"/><path d="M28 10Q30 18 37 19Q30 21 28 29Q26 21 19 19Q26 18 28 10Z" fill="currentColor" stroke="none"/></g></svg></button>
+      <button id="myProfile"><span>PROFILE</span><svg aria-hidden="true" viewBox="0 0 48 48"><g stroke="currentColor" fill="none" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"><circle cx="24" cy="14" r="9"/><path d="M7 42C7 24 41 24 41 42Z"/></g></svg></button>
+    </div>
+    <aside id="postersRight" aria-label="Competition">
+      <button id="shopOpen"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7H20L21 21H3Z M8 10V6a4 4 0 0 1 8 0v4"/></svg>SHOP</button>
+      <button id="frontBoard"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M11 4H37V8H46Q46 26 33 26Q31 30 26 31V37H33L36 43H12L15 37H22V31Q17 30 15 26Q2 26 2 8H11ZM11 12H6Q7 20 13 22ZM37 12L35 22Q41 20 42 12Z" fill-rule="evenodd"/></svg>LEADERBOARD</button>
+    </aside>
+    <div id="seatInfo" aria-hidden="true">
+      <div class="seat own"><b id="localLabel" dir="auto"></b><span id="localState"></span></div>
+      <div class="seat other"><b id="foeLabel" dir="auto"></b><span id="foeState"></span></div>
+    </div>
+  </div>
+  <div id="wardrobeView" class="sheet" hidden>
+    <div class="pickHead"><small id="pickMode">COLLECTION</small><h2 id="pickTitle">Resonants</h2></div>
+      <div id="fighterChoices">
+        <button id="pickOnyx" class="portraitOnyx"><b>ONYX</b></button>
+        <button id="pickMulk"><b>MULK</b></button>
+        <button id="pickRime" class="rimeFace"><b>RIME</b></button>
+        <button id="pickOzen"><b>OZEN</b></button>
+      </div>
+      <div id="abilities">
+        <div id="falseReflectionInfo" hidden><strong>FALSE REFLECTION</strong><span>Your rival’s next return curves back at them.</span><small>8s · Resets each point</small></div>
+        <div id="shieldInfo" hidden><strong>BULWARK</strong><span>Auto-return the next ball on contact.</span><small>3 more returns by either player</small></div>
+        <div id="iceInfo" hidden><strong>ICE LOCK</strong><span>Freeze your return. Tap again to release it, or wait 0.8s.</span><small>10s cooldown · Resets each point</small></div>
+        <div id="driveInfo"><strong>OVERDRIVE</strong><span>Tap to arm. Your next successful reflect flies at 1.8× speed.</span><small>8s · Resets each point</small></div>
+      </div>
+    <div id="matchSeats">
+      <div class="pickSeat first"><small>P1</small><div><b id="selectName"></b><span id="selectPlayer" dir="auto"></span></div></div>
+      <div id="outfitRail" role="group" aria-label="Choose a skin"><div id="headStrip"></div><small id="outfitLabel" aria-live="polite"></small></div><div id="outfitLock" hidden aria-label="Locked skin"></div>
+      <div id="selectVs">VS</div>
+      <div id="openSeat" hidden>?</div>
+      <div class="pickSeat second"><small>P2</small><div><b id="selectOpponent"></b><span id="selectStatus"></span></div></div>
+    </div>
+    <div id="searchBox" hidden><b id="clockLabel" role="timer">0:00</b><span id="rangeLabel" role="status"></span></div>
+    <button id="skinOpen">SKINS</button><div id="pickNote"></div>
+    <div id="pickActions" hidden><button id="pickBack">BACK</button><button class="pressInk" id="lockIn">READY UP</button></div>
+  </div>
+    <button id="styleCard" class="identity" hidden aria-label="Customize profile">
+        <i class="portraitArt"></i><b id="styleName"></b><small>CUSTOMIZE ✎</small>
+      </button>
+  <div id="profileView" class="sheet" hidden>
+      <div id="profileStats">
+      <div id="profileHeading"><button id="accessButton">ACCESS</button><button id="editName" aria-label="Edit nickname"><b dir="auto" id="userName"></b><svg aria-hidden="true"><use href="#i-edit"/></svg></button></div>
+      <div id="progressLabel"><span id="xpLine"></span><span id="xpTotal"></span></div>
+      <div id="xpTrack" role="progressbar" aria-valuemin="0" aria-valuemax="500"><i id="progressFill"></i></div>
+      <div id="profileRank" hidden><span class="rankIcon" id="profileBadge"></span><span id="rankValue"></span><span class="rankIcon" id="peakBadge"></span><span id="peakValue"></span><span id="ratedRecord"></span></div>
+      <div id="statModes" class="switches"><button data-mode="online">ONLINE 1V1</button><button data-mode="practice">TRAINING</button></div>
+      <div id="record"><div><b id="wins">0</b>WINS</div><div><b id="losses">0</b>LOSSES</div><div><b id="rate">—</b>WIN RATE</div></div>
+      <div id="records"><span>Best rally <b id="bestRally"></b></span><span>Perfect returns <b id="perfectCount"></b></span></div>
+      <div id="formRow" hidden><span id="formLabel"></span><span id="recentForm"></span><span id="gamesPlayed"></span></div>
+      <div id="firstResult"></div>
+      <div id="accountRow">
+        <p role="status"><svg viewBox="0 0 24 24" aria-hidden="true" id="saveMark" hidden><path d="M1 12 5 4 17 2 23 10 18 21 6 22Z"/><path fill="none" stroke="var(--ink)" stroke-width="2.8" d="m6.5 12 4 4 7-8"/></svg><span id="saveInfo"></span></p>
+        <a id="signOut" target="_top" hidden>Sign out</a>
+      </div>
+    </div>
+  </div>
+  <div id="recapView" class="sheet" hidden>
+    <div id="recapHeader"><span id="recapKind"></span><span id="recapDate"></span></div>
+    <div id="recapMain" aria-live="polite"><h2 id="resultTitle"></h2><strong id="recapScore"></strong></div>
+    <div id="recapMatch"><span>vs <b id="recapRival" dir="auto"></b></span><span id="recapElo"></span></div>
+    <div id="recapArena"><svg aria-hidden="true"><use href="#i-versus"/></svg><span id="recapPlace"></span></div>
+    <div id="recapStats"><span>Best rally <b id="recapRally"></b></span><span>Perfect returns <b id="recapPerfect"></b></span></div>
+    <div id="recapNav"><button id="newerGame">NEWER</button><button id="returnToList">BACK</button><button id="olderGame">OLDER</button></div>
+  </div>
+  <div id="historyView" class="sheet" hidden>
+    <div id="historyBar"><h2>History</h2><div id="historyModes" class="switches"><button data-mode="all">ALL</button><button data-mode="online">ONLINE</button><button data-mode="practice">TRAINING</button></div></div>
+    <div id="ledger" tabindex="0" aria-label="Recent matches"></div>
+    <div id="noGames" hidden><svg aria-hidden="true"><use href="#i-history"/></svg><b id="emptyTitle">No matches yet</b><span>Finish a match to see the score and your best rally here.</span><button class="pressInk" id="firstGame">GO TO PLAY</button></div>
+  </div>
+  <button id="retrySave" hidden>Sync paused · Retry</button>
+  <div id="tabs" role="group" aria-label="Main menu">
+    <button data-page="play"><svg aria-hidden="true"><use href="#i-play"/></svg>PLAY</button>
+    <button data-page="wardrobe"><svg aria-hidden="true"><use href="#i-versus"/></svg>RESONANTS</button>
+    <button data-page="profile"><svg aria-hidden="true"><use href="#i-player"/></svg>PROFILE</button>
+    <button data-page="history"><svg aria-hidden="true"><use href="#i-history"/></svg>HISTORY</button>
+  </div>
+</div>
+<div id="tourBand" hidden>
+  <span>Sample tour</span><button id="nextScene">NEXT</button><button id="skipTour">TRY IT</button>
+</div>
+<header>
+<div id="wallCount" hidden><b id="returns">0</b><span>RETURNS</span><small>BEST <strong id="wallBest">0</strong></small></div>
+<div id="scores" aria-live="polite">
+  <div class="team homeTeam"><span>YOU</span><b id="us">0</b></div>
+  <div class="team awayTeam"><b id="them">0</b><span id="rival">CPU</span></div>
+</div>
+<nav>
+<button id="full" aria-label="Toggle fullscreen"><svg viewBox="0 0 32 32"><path d="M4 12V4H12 M20 4H28V12 M28 20V28H20 M12 28H4V20"/></svg></button>
+<button id="settings" aria-label="Game settings"><svg viewBox="0 0 32 32" aria-hidden="true"><g fill="currentColor" stroke="none"><path fill-rule="evenodd" d="M16 4.4a11.6 11.6 0 1 0 0 23.2 11.6 11.6 0 1 0 0-23.2M16 10.9a5.1 5.1 0 1 0 0 10.2 5.1 5.1 0 1 0 0-10.2"/><g id="gearPair"><rect x="13" y="1" width="6" height="6" rx="1.4"/><rect x="13" y="25" width="6" height="6" rx="1.4"/></g><use href="#gearPair" transform="rotate(45 16 16)"/><use href="#gearPair" transform="rotate(90 16 16)"/><use href="#gearPair" transform="rotate(135 16 16)"/></g></svg></button>
+<button id="mute" hidden aria-label="Mute all audio"><svg viewBox="0 0 32 32"><path d="M3 12H9L16 6V26L9 20H3Z"/><path id="wave" d="M20 10Q26 16 20 22M24 6Q34 16 24 26"/></svg></button>
+<button id="pause" aria-label="Pause" hidden><svg viewBox="0 0 32 32"><path stroke-width="7" d="M10 4V28M22 4V28"/></svg></button>
+</nav>
+</header>
+<div id="ping" hidden></div><div id="fps" hidden>– FPS</div>
+<div id="sub">FIRST TO 5</div>
+<div id="mapResult" role="status" hidden><small></small><b></b></div>
+<div id="notice" aria-live="polite" hidden><span id="noticeLabel"></span></div>
+<div id="hud">
+  <div class="pad" id="stick" role="group" aria-label="Drag to move left and right and aim high or low">
+   <svg viewBox="0 0 160 160" class="notches"><path d="M80 9 71 21H89Z M9 80 21 71V89Z M151 80 139 71V89Z M80 151 71 139H89Z"/></svg>
+   <div id="thumb"></div>
+  </div>
+  <div id="actions">
+    <button class="pad" id="drive" aria-label="Overdrive, 1.8× next reflection"><b>1.8×</b><svg viewBox="0 0 60 60" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path id="iceAxis" d="M30 4V56M22 10L30 18L38 10M22 50L30 42L38 50"/><use href="#iceAxis" transform="rotate(60 30 30)"/><use href="#iceAxis" transform="rotate(120 30 30)"/></g></svg><span id="driveLabel">Overdrive</span></button>
+    <button class="pad" id="reflect" aria-label="Reflect"><svg viewBox="0 0 80 80"><path fill="currentColor" d="M53 2 58 18 75 19 61 29 66 46 53 36 39 46 44 29 30 19 47 18Z"/><path fill="none" stroke="currentColor" stroke-width="7" d="M7 24 31 62 69 46"/><path fill="currentColor" d="M44 45 75 43 54 66Z"/></svg><span>Reflect</span></button>
+    <button class="pad" id="dash" aria-label="Dash"><svg viewBox="0 0 80 80"><path d="M4 13H23L44 40 20 67H1L25 40ZM34 13H53L74 40 50 67H31L55 40Z"/></svg><span>Dash</span></button>
+    <button class="pad" id="jump" aria-label="Jump"><svg viewBox="0 0 80 80"><path d="M12 35 40 5 68 35H48V62H32V35ZM14 68H66V75H14Z"/></svg><span>Jump</span></button>
+  </div>
+</div>
+<div id="layoutTools" role="group" aria-label="Edit controls" hidden>
+  <div><small>DRAG TO MOVE</small><button id="whichPad" aria-label="Select next control">Reflect ›</button></div>
+  <label>SIZE <output id="sizeValue"></output><input type="range" aria-label="Button size" id="padSize" min="60" max="160" step="5"></label>
+  <label>OPACITY <output id="opacityValue"></output><input type="range" aria-label="Button opacity" id="padOpacity" min="10" max="100" step="5"></label>
+  <button id="resetPads">RESET</button><button id="cancelPads">CANCEL</button><button id="savePads">SAVE</button>
+</div>
+<div id="duelIntro" hidden></div>
+<div id="voteReveal" hidden aria-live="polite"></div>
+<div id="duel" hidden>
+  <section id="roomCard" role="dialog" aria-modal="true" aria-labelledby="roomTitle">
+    <small id="roomTag">REFLECT / ONLINE 1V1</small>
+    <h1 id="roomTitle">Online 1v1</h1>
+    <svg width="0" height="0" aria-hidden="true" class="symbols"><defs>
+      <symbol id="crest" viewBox="0 0 96 94">
+        <path fill="currentColor" fill-rule="evenodd" d="M48 1 86 16 81 44 94 37 88 53 77 59 74 70 48 93 22 70 19 59 8 53 2 37 15 44 10 16Z M48 10 77 21 69 61 48 81 27 61 19 21Z"/>
+        <path fill="currentColor" d="M48 18 55 33 72 35 59 47 63 63 48 54 33 63 37 47 24 35 41 33Z"/>
+      </symbol>
+      <symbol id="quickIcon" viewBox="0 0 96 94">
+        <path fill="currentColor" d="M50 3H92L56 39H83L21 92 36 54H15ZM8 14H36L28 25H1ZM4 33H23L15 44H0ZM65 72H92L86 82H54Z"/>
+      </symbol>
+    </defs></svg>
+    <div id="roomChoices">
+      <div id="pools">
+        <button id="casual" aria-label="Casual 1v1"><svg aria-hidden="true"><use href="#quickIcon"/></svg><span>CASUAL 1V1<small>Quick match · No Elo</small></span></button>
+        <button id="ranked" aria-label="Ranked 1v1"><span class="rankIcon" id="menuBadge"></span><span>RANKED 1V1<small id="tierLabel">Climb the ranks</small></span></button>
+        <button id="custom"><svg viewBox="0 0 96 96" aria-hidden="true"><circle cx="34" cy="30" r="16"/><circle cx="69" cy="34" r="12"/><path d="M5 82V71a29 23 0 0 1 58 0v11zm64 0V71q0-12-10-20 31-4 32 20v11Z"/></svg><span>CUSTOM<small>Play with friends</small></span></button>
+      </div>
+    </div>
+    <div id="friends" hidden><button id="makeRoom">CREATE ROOM</button><button id="enterRoom">JOIN ROOM</button></div>
+    <div id="rankGate" hidden>
+      <div id="rankHead"><strong id="rankTitle"></strong><b id="rankPoints"></b><span id="rankPeak"></span></div>
+      <div id="rankRail"><div id="rankMeter"></div></div><div id="rankTarget"></div>
+      <div id="divisionTrack"></div>
+      <p id="rankText"></p>
+      <button class="pressInk" id="rankSearch" hidden>CHOOSE RESONANT</button>
+    </div>
+    <div id="boardPanel" hidden>
+      <div id="myPlace"></div>
+      <div id="boardRows" aria-label="Top 50 ranked players" tabindex="0"></div>
+      <div id="boardBlank" hidden>
+        <svg aria-hidden="true"><use href="#crest"/></svg>
+        <strong id="boardTitle"></strong><span id="boardNote"></span>
+        <button id="boardAction" class="pressInk">PLAY RANKED</button>
+      </div>
+    </div>
+    <div id="keypad" hidden>
+      <output id="digits" aria-label="Entered code">– – – – – –</output>
+      <div id="numbers"></div>
+      <div class="strip"><button id="erase">DELETE</button><button id="submitCode" class="primary" disabled>JOIN</button></div>
+    </div>
+    <div id="roomWait" hidden>
+      <output id="door" aria-label="Room code"></output>
+      <div class="strip" id="shareRow"><button id="copyCode">COPY CODE</button><button id="shareCode" hidden>SHARE</button></div>
+      <div id="linkChoices" hidden>
+        <div id="linkButtons">
+          <button id="direct" class="primary" hidden>READY · DIRECT</button>
+          <button id="ready" class="primary">READY UP</button>
+        </div>
+        <p id="privacy" hidden>Both choose Direct for lower delay. Your rival and Cloudflare can see your IP address. Only use Direct with friends you trust.</p>
+      </div>
+    </div>
+    <div id="ballot" class="arenas" aria-label="Maps" role="group" hidden></div>
+    <div hidden id="voteClock"><i></i><span></span></div>
+    <p id="roomHint" role="status"></p>
+    <div class="strip">
+      <button id="goBack">BACK</button><button id="showBoard" hidden><svg aria-hidden="true" viewBox="0 0 42 36"><path fill="currentColor" d="M1 34V14H12V34ZM15 34V1H27V34ZM30 34V21H41V34Z"/></svg>LEADERBOARD</button><button id="stay" class="primary" hidden>STAY</button>
+    </div>
+  </section>
+</div>
+<div id="status" hidden><b id="actionLabel"></b></div>
+<div id="panel" hidden><section role="dialog" aria-modal="true" aria-labelledby="heading">
+<small id="kicker"></small><h1 id="heading"></h1>
+<div id="preferences" hidden>
+  <div id="prefTabs" class="switches"><button data-group="screen">DISPLAY</button><button data-group="pads">CONTROLS</button><button data-group="sound">AUDIO</button></div>
+  <button id="showFps" aria-pressed="true"><span>FPS counter</span><b>ON</b></button>
+  <button id="lefty" aria-pressed="false"><span>Left-handed</span><b>OFF</b></button>
+  <button id="music" aria-pressed="true"><span>Music</span><b>ON</b></button>
+  <label id="mixLevel" hidden><span>Music volume <output id="volumeValue">45%</output></span><input type="range" id="musicVolume" aria-label="Music volume" min="5" max="100" step="5" value="45"></label>
+  <button id="effects" aria-pressed="true"><span>Sound effects</span><b>ON</b></button>
+  <button id="buzz" aria-pressed="false"><span>Hit vibration</span><b>OFF</b></button>
+  <button id="large" aria-pressed="false"><span>Large controls</span><b>OFF</b></button>
+  <button id="editLayout" hidden>EDIT LAYOUT <span aria-hidden="true">✥</span></button>
+  <button id="shake" aria-pressed="true"><span>Impact shake</span><b>ON</b></button>
+  <p id="settingHint" role="status">The FPS counter shows your current frame rate.</p>
+</div>
+<div id="rules" hidden>
+ <div><b>TARGET LOCK</b><p>The ball hunts the marked player. Watch the target above your head, even in the air.</p></div>
+ <div><b>REFLECT</b><p>Tap when Reflect lights up to send it after your rival. A late, clean tap adds speed.</p></div>
+ <div><b>JUMP & DASH</b><p>Jump or dash to dodge. Aim up or down as you reflect to curve the ball.</p></div>
+ <div id="falseReflectionHelp" hidden><b>FALSE REFLECTION</b><p>Arm your next shot. When your rival reflects it, the ball heads toward you briefly, then curves back at them. They can reflect it again. Recharges in 8s or next point.</p></div>
+ <div id="shieldHelp" hidden><b>BULWARK</b><p>Tap Shield to block the next ball. The shield returns it on contact. Three more returns by either player recharge it.</p></div>
+ <div id="iceHelp" hidden><b>ICE LOCK</b><p>Freeze your return. Tap again to release it within 0.8s. Recharges in 10s or next point. First to five wins.</p></div>
+ <div id="driveHelp"><b>OVERDRIVE</b><p>Tap 1.8× to arm your next reflect. Recharges in 8s or at the next point. First to five wins.</p></div>
+</div>
+<div id="finalLine" aria-label="Final score"><span>YOU</span><b id="finalMine"></b><i>–</i><b id="finalTheirs"></b><span id="finalRival"></span></div>
+<div id="finalStats"><div><b id="finalRally"></b>BEST RALLY</div><div><b id="finalPerfect"></b>PERFECT RETURNS</div></div>
+<p id="summary"></p><div id="ratingResult" hidden></div><div id="earned" hidden></div>
+<button id="practiceOnline" hidden>ONLINE</button>
+<div id="options">
+<button id="resume" class="primary">RESUME</button>
+<button id="guide">CONTROLS</button>
+<a id="tourLink" href="/?tour=1" hidden>LOBBY TOUR</a>
+<button id="adjust" hidden>SETTINGS</button>
+<button id="restart">RESTART</button>
+<button id="leave">EXIT</button>
+</div></section></div>
+<div id="places" hidden>
+  <section aria-labelledby="locationTitle" role="dialog" aria-modal="true">
+    <small id="mapMode">TRAINING</small>
+    <h1 id="locationTitle">Pick your map</h1>
+    <div id="drills">
+      <button id="cpuMode"><svg viewBox="0 0 340 172" aria-hidden="true">
+        <g fill="#11213b" stroke="#edfbff" stroke-width="9" stroke-linejoin="round">
+          <path d="M170 55V23"/><circle cx="170" cy="23" r="10" fill="#63f8ec"/>
+          <rect x="87" y="76" width="166" height="41" rx="9"/><rect x="101" y="49" width="138" height="94" rx="22"/>
+          <path stroke="#63f8ec" stroke-width="13" d="M130 81l25 11m55-11-25 11"/>
+          <path stroke-width="6" d="M150 119h40"/>
+        </g></svg><b>CPU DUEL</b><span>First to 5 points</span></button>
+      <button id="wallMode"><svg viewBox="0 0 340 172" aria-hidden="true">
+        <defs><radialGradient id="steel" cx=".33" cy=".24" r=".78"><stop stop-color="white"/><stop offset=".34" stop-color="#c9d4de"/><stop offset=".67" stop-color="#35424e"/><stop offset="1" stop-color="#83919d"/></radialGradient></defs>
+        <path d="M248 16h21v140h-21z" fill="#e6edf5"/><path d="M248 16v140" stroke="#65fff2" stroke-width="6"/>
+        <path d="M67 25l175 55-162 65m8-24-16 27 35 6" fill="none" stroke="#79fff2" stroke-width="7" stroke-linejoin="round"/>
+        <circle cx="207" cy="82" r="34" fill="url(#steel)" stroke="#132133" stroke-width="5"/>
+        <path d="M180 68q23 32 59 14" stroke="white" fill="none" stroke-width="4"/>
+        </svg><b>WALL DRILL</b><span>Endless returns</span></button>
+    </div>
+    <div id="difficulty" role="group" aria-label="CPU difficulty" hidden>
+      <button data-skill="easy" aria-pressed="false">EASY</button>
+      <button data-skill="normal" aria-pressed="true">NORMAL</button>
+      <button data-skill="hard" aria-pressed="false">HARD</button>
+    </div>
+    <div id="posters" class="arenas" hidden>
+      <button data-place="ridge" aria-pressed="false"><span>SUNSET RIDGE</span></button>
+      <button data-place="volt" aria-pressed="false"><span>NEON HEIGHTS</span></button>
+      <button data-place="moon" aria-pressed="false"><span>MOONFALL</span></button>
+      <button data-place="orbit" aria-pressed="false"><span>ZERO GRAVITY</span></button>
+      <button data-place="frost" aria-pressed="false"><span>FROSTVEIL</span></button>
+      <button data-place="blackout" aria-pressed="false"><span>BLACKOUT</span></button>
+    </div>
+    <p id="soloHint">Tap a map to start training.</p>
+    <div class="strip"><button id="placesBack">BACK</button></div>
+  </section>
+</div>
+<section id="shopView" aria-label="Shop" hidden></section>
+<div id="load"><b>REFLECT</b><small>LOADING COURT</small></div>
+<div id="skinShade" hidden><div role="dialog" aria-modal="true" aria-labelledby="skinTitle" id="skinBox">
+ <button id="skinClose" aria-label="Close skins">‹</button>
+ <div id="skinModel"><canvas width="800" height="1000"></canvas><b id="skinName"></b></div>
+ <div id="skinOptions"><small id="skinCount"></small><h2 id="skinTitle"></h2><div id="skinRows"></div><p role="status" id="skinHint"></p><button id="skinEquip">EQUIP</button></div>
+</div></div>
+<div id="studio" hidden>
+ <section role="dialog" aria-modal="true" aria-labelledby="studioHeading">
+  <div id="studioTop"><h2 id="studioHeading">PROFILE STYLE</h2><button id="styleCancel" aria-label="Close without saving">×</button></div>
+  <div id="stylePreview" class="identity"><i class="portraitArt"></i><b></b></div>
+  <div id="styleTabs" role="group" aria-label="Customize"></div>
+  <div id="styleOptions"></div>
+  <div id="styleBottom"><button id="styleReset">RESET</button><span id="styleStatus" role="status"></span><button id="styleSave">SAVE</button></div>
+ </section>
+</div>
+<div id="accessShade" hidden>
+ <section id="accessPanel" role="dialog" aria-modal="true" aria-labelledby="accessTitle">
+ <button id="accessClose" aria-label="Close">×</button>
+ <small>EXLIUS &nbsp; / &nbsp; REFLECT</small><h2 id="accessTitle">PLAYER ACCESS</h2>
+ <form id="claimForm">
+ <label for="grantCode">Enter your private activation code</label>
+ <input id="grantCode" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Activation code" required maxlength="64">
+ <button id="claimButton" type="submit">ACTIVATE ON THIS DEVICE</button>
+ </form>
+ <div id="devGear" hidden></div>
+ <p id="accessNote" role="status"></p>
+ </section></div>
+</main>
+<dialog id="rename" aria-labelledby="renameTitle">
+  <form id="renameForm">
+    <h2 id="renameTitle">Nickname</h2>
+    <label for="nickname">Your nickname is visible to rivals and appears on the leaderboard after a ranked match. Keep personal details private.</label>
+    <input id="nickname" dir="auto" name="nickname" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="14" required>
+    <p id="nameHelp" role="status">Use 2–14 letters, numbers, dashes or underscores.</p>
+    <div><button type="button" id="cancelName">Cancel</button><button type="submit">Save</button></div>
+  </form>
+</dialog>
+</body></html>

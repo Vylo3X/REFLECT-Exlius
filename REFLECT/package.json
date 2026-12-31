@@ -1,0 +1,20 @@
+{
+  "name": "reflect-hard-copy",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "scripts": {
+    "test": "node --experimental-transform-types --test tests/*.mjs",
+    "build": "tsc --noEmit && node build.mjs",
+    "dev": "node scripts/dev.mjs"
+  },
+  "dependencies": {
+    "phaser": "3.90.0",
+    "@fontsource/anton": "5.2.5",
+    "@fontsource/barlow-condensed": "5.2.5"
+  },
+  "devDependencies": {
+    "typescript": "5.8.3",
+    "esbuild": "0.25.5"
+  }
+}
