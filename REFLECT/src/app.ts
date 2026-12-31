@@ -283,6 +283,8 @@ for(const id of ['jump','dash','reflect','drive'] as const)bindPad($(id),id)
 import {accessMenu,perks} from './developer.ts'
 const club=new Club((kit,id)=>arena.inspect(kit,id))
 accessMenu()
+import {transferMenu} from './transfer.ts'
+transferMenu(club,perks)
 document.addEventListener('skinChange',()=>{menuDrawn=false;stillKey=''})
 document.addEventListener('gearChanged',()=>{menuDrawn=false;stillKey=''})
 const tour=new URLSearchParams(location.search).get('tour')==='1'?new Tour():undefined

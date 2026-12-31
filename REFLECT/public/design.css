@@ -1230,3 +1230,10 @@ h1{font:400 calc(96 * var(--s))/1.15 Block;transform:skew(-8deg);margin:calc(11 
 #rankGate #rankText{margin:.55em auto .65em}
 #profileRank #peakBadge{margin-left:auto}
 #profileRank #ratedRecord{letter-spacing:0}
+
+#movePanel{border-top:1px solid #39536d;margin-top:.7em;padding-top:.85em}
+#movePanel strong{font:1.05em Anton,Impact,sans-serif;letter-spacing:.06em;color:#a6f5ff}
+#movePanel p,#movePanel output{display:block;font:.85em/1.45 Arial,sans-serif;color:#c9dbea;margin:.5em 0}
+#movePanel output{white-space:pre-line;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text;color:#99f6e4}
+#accessPanel #movePanel button{display:block;background:#13455a;color:#bbf6ff;border:1px solid #59d9f4;border-radius:.3em;width:100%;margin-top:.45em}
+#movePanel input[hidden]{display:none}

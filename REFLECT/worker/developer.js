@@ -6,6 +6,7 @@ export async function developer(env,req,packet){
  if(!valid(id)||!valid(token))return denied
  const device=await hash(token),db=env.DB
  if(packet?.op==='activate'){
+  if(env.moved)return denied
   const code=packet.code
   if(typeof code!=='string'||!/^[a-f0-9]{32}$/.test(code)||await hash(code)!==id)return denied
   await db.prepare('INSERT OR IGNORE INTO developer_access(grant_id,device) VALUES(?,?)').bind(id,device).run()

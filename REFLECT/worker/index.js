@@ -1,3 +1,4 @@
+import {original} from './move.js'
 import {developer,marks} from './developer.js'
 import {OVERDRIVE} from '../src/match.ts'
 import {queue} from './queue.js'
@@ -31,6 +32,7 @@ async function cosmetics(env,req,packet,user){
 export default {
   async fetch(req,env,ctx){
     const url=new URL(req.url)
+    if(url.pathname.startsWith('/api/move/'))return original(req,env)
     const dev=url.pathname==='/api/developer'
     const account=url.pathname==='/api/player'
     const search=url.pathname==='/api/queue'
@@ -73,6 +75,7 @@ export default {
             return response({signed:false,rating:await withPeak(env.DB,device,rating)})
           }
           const result=await player(env.DB,user,packet)
+          if(env.moved&&result.body)delete result.body.signOutPath
           return response(result.body,result.status)
         }catch{return response({error:'Player sync unavailable.'},503)}
       }
