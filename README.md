@@ -6,7 +6,7 @@
 
 [Create a Cloudflare staging copy](https://deploy.workers.cloudflare.com/?url=https://github.com/Vylo3X/REFLECT-Exlius)
 
-Choose a new repository name such as reflect-staging and a new D1 database. Use Node 24, the repository root, build command `npm run build` and deploy command `npm run deploy`. The template creates a separate repository. Subsequent builds follow that copy. Verify the database ID was provisioned before deploying. Do not point this at an existing production database.
+Choose a new repository name such as reflect-staging and a new D1 database. Use Node 24, the repository root, build command `npm run build` and deploy command `npm run deploy`. The template creates a separate repository. Subsequent builds follow that copy. The deploy script looks up or creates reflect-staging-db before applying migrations. The build token needs D1 edit access. Do not point this at an existing production database.
 
 Check /api/health for {"ready":true}, then open /online in two separate browser profiles and play a private match. This is a public guest test environment. Do not enter real developer codes. The test worker ignores hosted identity headers and cannot activate developer accounts. The launcher download stays on its original host.
 
